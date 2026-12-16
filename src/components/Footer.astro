@@ -3,6 +3,7 @@ import { site, nav } from '../data/site';
 import { locations, telHref } from '../data/locations';
 import logo from '../assets/brand/logo_lg.png';
 import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
 ---
 
 <footer class="site-footer dark">
@@ -11,9 +12,9 @@ import { Image } from 'astro:assets';
       <Image src={logo} alt="Longboards Wraps &amp; Bowls logo" width={96} height={96} widths={[96, 192]} sizes="96px" loading="lazy" />
       <p class="tag">{site.tagline}</p>
       <ul class="social" aria-label="Social media">
-        <li><a href={site.social.instagram} target="_blank" rel="noopener">Instagram</a></li>
-        <li><a href={site.social.facebook} target="_blank" rel="noopener">Facebook</a></li>
-        <li><a href={site.social.twitter} target="_blank" rel="noopener">Twitter</a></li>
+        <li><a href={site.social.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a></li>
+        <li><a href={site.social.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a></li>
+        <li><a href={site.social.twitter} target="_blank" rel="noopener" aria-label="X (Twitter)"><Icon name="x" /></a></li>
       </ul>
     </div>
 
@@ -77,10 +78,25 @@ import { Image } from 'astro:assets';
   a:hover {
     color: var(--orange);
   }
-  nav li a,
-  .social a {
+  nav li a {
     display: inline-block;
     padding: 0.3rem 0;
+  }
+  .social a {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.85rem;
+    background: rgb(255 255 255 / 0.1);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+  .social a:hover {
+    background: var(--orange);
+    color: var(--navy);
+  }
+  .social a:active {
+    transform: scale(0.94);
   }
   .tag {
     font-family: var(--font-display);
@@ -90,7 +106,7 @@ import { Image } from 'astro:assets';
   }
   .social {
     display: flex;
-    gap: 1.25rem;
+    gap: 0.6rem;
     flex-wrap: wrap;
   }
   .phones a {

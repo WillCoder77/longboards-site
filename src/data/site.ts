@@ -24,11 +24,11 @@ export const site = {
 } as const;
 
 export const nav = [
-  { href: '/menu/', label: 'Menu' },
-  { href: '/catering/', label: 'Catering' },
-  { href: '/locations/', label: 'Locations' },
-  { href: '/about/', label: 'About' },
-  { href: '/shop/', label: 'Shop' },
-  { href: '/careers/', label: 'Careers' },
-  { href: '/contact/', label: 'Contact' },
+  { href: '/menu/', label: 'Menu', icon: 'menu', primary: true },
+  { href: '/locations/', label: 'Locations', icon: 'locations', primary: true },
+  { href: '/catering/', label: 'Catering', icon: 'catering', primary: true },
+  { href: '/shop/', label: 'Shop', icon: 'shop', primary: false },
+  { href: '/about/', label: 'About', icon: 'about', primary: false },
+  { href: '/careers/', label: 'Careers', icon: 'careers', primary: false },
+  { href: '/contact/', label: 'Contact', icon: 'contact', primary: false },
 ] as const;
