@@ -1,0 +1,107 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import LocationCard from '../components/LocationCard.astro';
+import { locations, mapsUrl } from '../data/locations';
+import { site } from '../data/site';
+
+const dayMap = (h: { open: string; close: string }, days: string[]) => ({
+  '@type': 'OpeningHoursSpecification',
+  dayOfWeek: days,
+  opens: h.open,
+  closes: h.close,
+});
+const ld = locations.map((l) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  '@id': new URL(`/locations/#${l.id}`, Astro.site).href,
+  name: `${site.name} – ${l.name}`,
+  url: new URL(`/locations/#${l.id}`, Astro.site).href,
+  image: new URL('/og-image.jpg', Astro.site).href,
+  telephone: `+1-${l.phone}`,
+  servesCuisine: ['Wraps', 'Bowls', 'Hawaiian', 'Asian fusion', 'Mexican'],
+  hasMenu: new URL('/menu/', Astro.site).href,
+  acceptsReservations: false,
+  hasMap: mapsUrl(l),
+  sameAs: Object.values(site.social),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: l.address.street,
+    addressLocality: l.address.city,
+    addressRegion: l.address.state,
+    postalCode: l.address.zip,
+    addressCountry: 'US',
+  },
+  openingHoursSpecification: [
+    dayMap(l.hours.monFri, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']),
+    dayMap(l.hours.sat, ['Saturday']),
+    dayMap(l.hours.sun, ['Sunday']),
+  ],
+  parentOrganization: { '@type': 'Organization', name: site.name, url: site.url },
+}));
+---
+
+<Base
+  title="Locations"
+  description="Find a Longboards Wraps & Bowls shack in Lawrence, Kansas City, Overland Park, Liberty, Mission, Lee's Summit and St. Joseph. Hours, phone, directions, pickup and delivery."
+  jsonLd={ld}
+>
+  <PageHero title="Select your shack" eyebrow="8 locations" lede="Hours, directions, pickup and delivery for every Longboards in the Kansas City area." />
+  <div class="wrap list-wrap">
+    <p class="jump" id="jump-label">Jump to:</p>
+    <ul class="jump-list" aria-labelledby="jump-label">
+      {locations.map((l) => <li><a href={`#${l.id}`}>{l.shortName}</a></li>)}
+    </ul>
+    <div class="grid">
+      {locations.map((l) => <LocationCard loc={l} />)}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .list-wrap {
+    padding-block: 1rem 4rem;
+  }
+  .jump {
+    font-weight: 800;
+    margin: 0 0 0.5rem;
+  }
+  .jump-list {
+    list-style: none;
+    margin: 0 0 2rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .jump-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 2px solid var(--navy);
+    color: var(--navy);
+    font-weight: 800;
+    text-decoration: none;
+    background: #fff;
+  }
+  .jump-list a:hover {
+    background: var(--navy);
+    color: #fff;
+  }
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 42rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 66rem) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

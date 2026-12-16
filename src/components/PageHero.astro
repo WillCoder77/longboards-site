@@ -1,0 +1,43 @@
+---
+import Wave from './Wave.astro';
+interface Props {
+  title: string;
+  eyebrow?: string;
+  lede?: string;
+}
+const { title, eyebrow, lede } = Astro.props;
+---
+
+<section class="page-hero dark">
+  <div class="wrap">
+    {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+    <h1>{title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+  <Wave fill="var(--sand)" />
+</section>
+
+<style>
+  .page-hero {
+    background: var(--navy);
+    color: #fff;
+    padding-top: clamp(2rem, 6vw, 3.5rem);
+  }
+  .page-hero .wrap {
+    padding-bottom: clamp(1rem, 3vw, 2rem);
+  }
+  .eyebrow {
+    color: var(--orange);
+  }
+  h1 {
+    margin-bottom: 0.3em;
+  }
+  .lede {
+    color: #dcdaf5;
+    margin-bottom: 0;
+  }
+  .page-hero :global(.wave) {
+    display: block;
+  }
+</style>

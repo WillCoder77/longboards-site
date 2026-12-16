@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactForm from '../components/ContactForm.astro';
+---
+
+<Base title="Careers" description="Join the Wrap Shack. Longboards is hiring across the Kansas City area, Lawrence and St. Joseph. Serve quality food and listen to reggae.">
+  <PageHero title="Join the Wrap Shack" eyebrow="Careers" />
+  <section class="section">
+    <div class="wrap grid">
+      <div class="values">
+        <h2>At the wrap shack, we keep it simple:</h2>
+        <ol>
+          <li>
+            <h3>Serve Quality/dank food</h3>
+            <p>We pride ourselves in creating artisan wraps and bowls for our amazing guests to enjoy with consistency each bite.</p>
+          </li>
+          <li>
+            <h3>Listen to REGGAE Music</h3>
+            <p>The golden ratio for work: Work hard, relax hard. Our crews love that time flies by while they stay busy in a fast paced work environment. We call it the wave: starts off strong, and ends smooth.</p>
+          </li>
+        </ol>
+      </div>
+      <ContactForm kind="careers" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  @media (min-width: 56rem) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  h2 {
+    color: var(--navy);
+    font-size: 1.7rem;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: v;
+    display: grid;
+    gap: 1rem;
+  }
+  li {
+    counter-increment: v;
+    position: relative;
+    background: #fff;
+    border-radius: var(--r-lg);
+    padding: 1.25rem 1.25rem 1.25rem 4.25rem;
+    box-shadow: var(--shadow);
+  }
+  li::before {
+    content: counter(v);
+    position: absolute;
+    left: 1rem;
+    top: 1.1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--orange);
+    color: var(--navy);
+    font-family: var(--font-display);
+  }
+  h3 {
+    color: var(--navy);
+    margin-bottom: 0.3rem;
+  }
+  li p {
+    margin: 0;
+  }
+</style>

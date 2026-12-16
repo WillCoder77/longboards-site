@@ -1,0 +1,339 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import MenuCard from '../components/MenuCard.astro';
+import { categories, extras, sauces, categoryIcon, totalItems } from '../data/menu';
+import { site } from '../data/site';
+
+const allTabs = [...categories.map((c) => ({ id: c.id, name: c.name, icon: c.icon, alt: c.iconAlt })), { id: extras.id, name: extras.name, icon: extras.icon, alt: extras.iconAlt }];
+const menuLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Menu',
+  name: `${site.name} Menu`,
+  url: new URL('/menu/', Astro.site).href,
+  hasMenuSection: categories.map((c) => ({
+    '@type': 'MenuSection',
+    name: c.name,
+    description: c.subtitle,
+    hasMenuItem: c.items.map((i) => ({ '@type': 'MenuItem', name: i.name, description: i.description })),
+  })),
+};
+---
+
+<Base
+  title="Menu"
+  description={`Browse all ${totalItems} Longboards wraps, bowls, salads, kids wraps, quesadillas, Hawaiian sliders, sides and sauces.`}
+  jsonLd={menuLd}
+>
+  <PageHero title="Menu" eyebrow="Wraps, bowls and island flavors" lede="Pick a style, pick a sauce, ride the wave. Order from the shack nearest you." />
+
+  <div class="tabs-wrap">
+    <nav class="tabs wrap" aria-label="Menu categories">
+      <ul>
+        {
+          allTabs.map((t) => (
+            <li>
+              <a href={`#${t.id}`}>
+                <Image src={categoryIcon(t.icon)} alt="" width={36} height={36} widths={[36, 72]} sizes="36px" format="webp" loading="eager" />
+                <span>{t.name}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li><a href="#sauces"><span>Sauces</span></a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="wrap menu">
+    <div class="filter" id="filter" hidden>
+      <label for="q" class="sr-only">Filter menu items</label>
+      <input id="q" type="search" placeholder="Search the menu (try &quot;steak&quot; or &quot;tofu&quot;)" autocomplete="off" />
+      <p id="none" hidden>No matching items. Try another word.</p>
+    </div>
+
+    {
+      categories.map((c) => (
+        <section id={c.id} class="cat" aria-labelledby={`h-${c.id}`}>
+          <header>
+            <Image src={categoryIcon(c.icon)} alt="" width={64} height={64} widths={[64, 128]} sizes="64px" format="webp" loading="lazy" />
+            <div>
+              <h2 id={`h-${c.id}`}>{c.name}</h2>
+              <p>{c.subtitle}</p>
+            </div>
+          </header>
+          <ul class="grid">
+            {c.items.map((i) => <MenuCard item={i} />)}
+          </ul>
+        </section>
+      ))
+    }
+
+    <section id="extras" class="cat" aria-labelledby="h-extras">
+      <header>
+        <Image src={categoryIcon(extras.icon)} alt="" width={64} height={64} widths={[64, 128]} sizes="64px" format="webp" loading="lazy" />
+        <div><h2 id="h-extras">Extras</h2></div>
+      </header>
+      <div class="lists">
+        <div class="list">
+          <h3>Sweets</h3>
+          <ul>{extras.sweets.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        <div class="list">
+          <h3>Sides</h3>
+          <ul>{extras.sides.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        <div class="list">
+          <h3>Sauce bottles</h3>
+          <ul>{extras.sauceBottles.map((s) => <li>{s}</li>)}</ul>
+          <p><a href="/shop/">Shop sauce bottles</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sauces" class="cat" aria-labelledby="h-sauces">
+      <header>
+        <div>
+          <h2 id="h-sauces">Sauces</h2>
+          <p>Choose your sauce. Heat is measured in alarms.</p>
+        </div>
+      </header>
+      <div class="lists two">
+        <div class="list mild">
+          <h3>Mild sauces</h3>
+          <ul>{sauces.mild.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        <div class="list spicy">
+          <h3>Spicy sauces</h3>
+          <ul>{sauces.spicy.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="cta center">
+      <h2>Hungry yet?</h2>
+      <button class="btn btn--primary" type="button" data-order-open>Order Now</button>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Highlight the tab for the section in view
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.tabs a')];
+  const secs = links.map((a) => document.querySelector(a.hash)).filter(Boolean) as Element[];
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach((a) => a.removeAttribute('aria-current'));
+        const a = links.find((l) => l.hash === `#${e.target.id}`);
+        if (a) {
+          a.setAttribute('aria-current', 'true');
+          const bar = a.closest('.tabs') as HTMLElement | null;
+          if (bar) bar.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
+        }
+      }
+    },
+    { rootMargin: '-35% 0px -60% 0px' },
+  );
+  secs.forEach((s) => io.observe(s));
+
+  // Tiny client-side filter (hidden without JS)
+  const box = document.getElementById('filter');
+  const q = document.getElementById('q') as HTMLInputElement | null;
+  const none = document.getElementById('none');
+  if (box && q && none) {
+    box.hidden = false;
+    const cards = [...document.querySelectorAll<HTMLElement>('.grid .card')];
+    const cats = [...document.querySelectorAll<HTMLElement>('section.cat')];
+    q.addEventListener('input', () => {
+      const v = q.value.trim().toLowerCase();
+      let any = false;
+      cards.forEach((c) => {
+        const hit = !v || (c.dataset.search ?? '').includes(v);
+        c.hidden = !hit;
+      });
+      cats.forEach((s) => {
+        const grid = s.querySelector('.grid');
+        const show = !v || (!!grid && !!grid.querySelector('.card:not([hidden])'));
+        s.hidden = !show;
+        if (show && v && grid) any = true;
+      });
+      none.hidden = !v || any;
+    });
+  }
+</script>
+
+<style>
+  .tabs-wrap {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 40;
+    background: var(--sand);
+    border-bottom: 2px solid var(--sand-3);
+    margin-top: -1px;
+  }
+  .tabs {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-block: 0.5rem;
+  }
+  .tabs ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 0.5rem;
+    width: max-content;
+  }
+  .tabs a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 3rem;
+    padding: 0.3rem 1rem 0.3rem 0.5rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 2px solid var(--sand-3);
+    color: var(--navy);
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .tabs a:has(img) {
+    padding-left: 0.4rem;
+  }
+  .tabs a:not(:has(img)) {
+    padding-left: 1rem;
+  }
+  .tabs img {
+    width: 2.25rem;
+    height: 2.25rem;
+    object-fit: contain;
+  }
+  .tabs a:hover,
+  .tabs a[aria-current='true'] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+  }
+  .menu {
+    padding-block: 1.5rem 4rem;
+  }
+  .filter {
+    margin-bottom: 1rem;
+  }
+  .filter input {
+    width: 100%;
+    max-width: 28rem;
+    min-height: 3rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    border: 2px solid var(--navy);
+    font: inherit;
+    background: #fff;
+    color: var(--ink);
+  }
+  #none {
+    margin: 0.75rem 0 0;
+    color: var(--ink-soft);
+  }
+  .cat {
+    padding-block: 2rem 0.5rem;
+  }
+  .cat[hidden] {
+    display: none;
+  }
+  .cat > header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .cat > header img {
+    width: 4rem;
+    height: 4rem;
+    object-fit: contain;
+    flex: none;
+  }
+  .cat h2 {
+    margin: 0;
+    color: var(--navy);
+  }
+  .cat > header p {
+    margin: 0.25rem 0 0;
+    color: var(--ink-soft);
+  }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid :global(.card[hidden]) {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 24rem) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .lists {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .lists {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .lists.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .list {
+    background: #fff;
+    border-radius: var(--r-lg);
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .list h3 {
+    color: var(--navy);
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid var(--orange);
+  }
+  .spicy h3 {
+    border-bottom-color: var(--pink);
+  }
+  .list ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .list li {
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed var(--sand-3);
+  }
+  .list li:last-child {
+    border-bottom: 0;
+  }
+  .list p {
+    margin: 0.75rem 0 0;
+  }
+  .cta {
+    margin-top: 3rem;
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+// Decorative wave divider. `fill` is the colour of the section that follows.
+interface Props {
+  fill?: string;
+  flip?: boolean;
+}
+const { fill = 'var(--sand)', flip = false } = Astro.props;
+---
+
+<svg class:list={['wave', { flip }]} viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path
+    d="M0 40c120 36 240 36 360 0s240-36 360 0 240 36 360 0 240-36 360 0v40H0z"
+    fill={fill}></path>
+</svg>
+
+<style>
+  .wave {
+    width: 100%;
+    height: clamp(28px, 5vw, 64px);
+    margin-top: -1px;
+  }
+  .flip {
+    transform: scaleY(-1);
+  }
+</style>

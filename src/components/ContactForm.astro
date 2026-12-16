@@ -1,0 +1,143 @@
+---
+import { locations, telHref } from '../data/locations';
+import { site } from '../data/site';
+interface Props {
+  kind: 'contact' | 'careers';
+}
+const { kind } = Astro.props;
+const endpoint = site.formEndpoint;
+const isCareers = kind === 'careers';
+const subject = isCareers ? 'Longboards job application' : 'Longboards contact message';
+---
+
+{
+  endpoint ? (
+    <form class="form" method="post" action={endpoint}>
+      <input type="hidden" name="_subject" value={subject} />
+      <input type="hidden" name="form" value={kind} />
+      <p class="hp" aria-hidden="true">
+        <label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+      </p>
+
+      <div class="field">
+        <label for={`${kind}-location`}>Location</label>
+        <select id={`${kind}-location`} name="location" required>
+          <option value="" disabled selected>Choose a shack</option>
+          {!isCareers && <option value="All Locations (General)">All Locations (General)</option>}
+          {locations.map((l) => <option value={l.name}>{l.name}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for={`${kind}-name`}>Name</label>
+        <input id={`${kind}-name`} name="name" type="text" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for={`${kind}-email`}>Email</label>
+        <input id={`${kind}-email`} name="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for={`${kind}-phone`}>Phone {isCareers ? '' : <span class="opt">(optional)</span>}</label>
+        <input id={`${kind}-phone`} name="phone" type="tel" autocomplete="tel" required={isCareers} />
+      </div>
+      <div class="field">
+        <label for={`${kind}-message`}>{isCareers ? 'Tell us about yourself' : 'Message'}</label>
+        <textarea id={`${kind}-message`} name="message" rows="5" required />
+      </div>
+      <button class="btn btn--primary" type="submit">{isCareers ? 'Send application' : 'Send message'}</button>
+    </form>
+  ) : (
+    <div class="fallback">
+      <h2>{isCareers ? 'Apply at your nearest shack' : 'Call your nearest shack'}</h2>
+      <p>
+        {isCareers ? 'Call or stop by the location where you would like to work.' : 'Our crews are happy to help. Tap a number to call.'}
+      </p>
+      <ul>
+        {
+          locations.map((l) => (
+            <li>
+              <span>
+                <strong>{l.name}</strong>
+                <small>{l.address.street}</small>
+              </span>
+              <a class="btn btn--navy btn--sm" href={telHref(l.phone)}>{l.phone}<span class="sr-only">, call {l.name}</span></a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  )
+}
+
+<style>
+  .form {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 36rem;
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow);
+  }
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+  label {
+    font-weight: 800;
+    color: var(--navy);
+  }
+  .opt {
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: var(--ink);
+    min-height: 3rem;
+    padding: 0.6rem 0.9rem;
+    border: 2px solid var(--navy);
+    border-radius: var(--r-sm);
+    background: #fff;
+    width: 100%;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    height: 0;
+    overflow: hidden;
+  }
+  .fallback {
+    background: #fff;
+    border-radius: var(--r-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    max-width: 40rem;
+  }
+  .fallback h2 {
+    color: var(--navy);
+    font-size: 1.5rem;
+  }
+  .fallback ul {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+  .fallback li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 2px dashed var(--sand-3);
+  }
+  .fallback small {
+    display: block;
+    color: var(--ink-soft);
+  }
+</style>

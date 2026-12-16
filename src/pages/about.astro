@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import logo from '../assets/brand/logo_lg.png';
+---
+
+<Base title="About" description="Longboards is the Wrap Shack. Surf lifestyle, island state of mind, and the flavors of the Pacific coasts of Hawaii, California, Japan, China and Mexico, served in Kansas City.">
+  <PageHero title="Our story" eyebrow="About" />
+  <section class="section">
+    <div class="wrap grid">
+      <div class="prose">
+        <p class="lede">
+          Longboards is the Wrap Shack. We love surf lifestyle and the island state of mind, that's why we make filling, flavorful wraps and bowls with the best flavors of the Pacific coasts of Hawaii, California, Japan, China, Mexico, and beyond.
+        </p>
+        <p>Gilbert and his family grew up on the Pacific and brought with him the memories and experiences of his youth to the Midwest.</p>
+        <p>
+          Gilbert spent years working for some of the most interesting chefs in Kansas City, so Longboards is where island flavors and island style meet the KC food culture. Longboards welcomes all to the island, serving kindness with delicious food to nourish your body, strengthen your mind, and lift your soul. Hang Loose, Eat Longboards.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/menu/">See the menu</a>
+          <a class="btn btn--ghost" href="/locations/">Find a shack</a>
+        </div>
+      </div>
+      <Image src={logo} alt="Longboards Wraps &amp; Bowls logo" width={320} height={320} widths={[240, 320, 640]} sizes="(min-width: 48rem) 320px, 60vw" format="webp" loading="lazy" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+  img {
+    justify-self: center;
+    width: min(60vw, 20rem);
+    height: auto;
+  }
+  @media (min-width: 48rem) {
+    .grid {
+      grid-template-columns: 1.5fr 1fr;
+    }
+  }
+</style>

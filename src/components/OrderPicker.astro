@@ -1,0 +1,148 @@
+---
+// One <dialog> for the whole site. Any element with [data-order-open] opens it.
+// Without JS those elements are plain links to /locations/.
+import { locations } from '../data/locations';
+---
+
+<dialog id="order-picker" aria-labelledby="order-picker-title">
+  <form method="dialog" class="top">
+    <h2 id="order-picker-title">Pick your shack</h2>
+    <button class="close" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></svg>
+    </button>
+  </form>
+  <p class="hint">Choose the location closest to you so your order goes to the right kitchen.</p>
+  <ul>
+    {
+      locations.map((l) => (
+        <li>
+          <div class="who">
+            <strong>{l.name}</strong>
+            <span>{l.address.street}</span>
+          </div>
+          <div class="acts">
+            {l.links.pickup && (
+              <a class="btn btn--primary btn--sm" href={l.links.pickup} target="_blank" rel="noopener">
+                Pickup<span class="sr-only"> at {l.name}</span>
+              </a>
+            )}
+            {l.links.ubereats && (
+              <a class="btn btn--ghost btn--sm" href={l.links.ubereats} target="_blank" rel="noopener">
+                Uber Eats<span class="sr-only"> delivery from {l.name}</span>
+              </a>
+            )}
+            {l.links.doordash && (
+              <a class="btn btn--ghost btn--sm" href={l.links.doordash} target="_blank" rel="noopener">
+                DoorDash<span class="sr-only"> delivery from {l.name}</span>
+              </a>
+            )}
+            {l.links.grubhub && (
+              <a class="btn btn--ghost btn--sm" href={l.links.grubhub} target="_blank" rel="noopener">
+                Grubhub<span class="sr-only"> delivery from {l.name}</span>
+              </a>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</dialog>
+
+<script>
+  const dlg = document.getElementById('order-picker') as HTMLDialogElement | null;
+  if (dlg && typeof dlg.showModal === 'function') {
+    document.addEventListener('click', (e) => {
+      const t = (e.target as Element).closest('[data-order-open]');
+      if (!t) return;
+      e.preventDefault();
+      dlg.showModal();
+    });
+    // click on backdrop closes
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+  }
+</script>
+
+<style>
+  dialog {
+    width: min(42rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 1.25rem 1.25rem 1rem;
+    border: 0;
+    border-radius: var(--r-lg);
+    background: var(--sand);
+    color: var(--ink);
+    box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.6);
+    overflow: auto;
+  }
+  dialog::backdrop {
+    background: rgb(26 24 74 / 0.72);
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.6rem;
+    color: var(--navy);
+  }
+  .close {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    border: 2px solid var(--navy);
+    background: transparent;
+    color: var(--navy);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .close:hover {
+    background: var(--navy);
+    color: #fff;
+  }
+  .hint {
+    color: var(--ink-soft);
+    margin: 0.4rem 0 1rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  li {
+    background: #fff;
+    border-radius: var(--r-md);
+    padding: 0.8rem 1rem;
+    display: grid;
+    gap: 0.6rem;
+    box-shadow: var(--shadow);
+  }
+  .who {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+  .who span {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  @media (min-width: 40rem) {
+    li {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+  }
+</style>

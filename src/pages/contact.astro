@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { site } from '../data/site';
+---
+
+<Base title="Contact" description="Contact Longboards Wraps & Bowls. Reach a specific shack by phone or send us a message.">
+  <PageHero title="Contact us" eyebrow="Say aloha" lede="Questions, feedback or shout-outs? Pick a location and let us know." />
+  <section class="section">
+    <div class="wrap stack">
+      <ContactForm kind="contact" />
+      <p class="note">
+        Planning an event? Our catering manager can help: <a href={site.cateringContactUrl} target="_blank" rel="noopener">contact the catering team</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .stack {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .note {
+    margin: 0;
+  }
+</style>

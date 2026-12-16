@@ -1,0 +1,140 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { cateringIntro, trays, cateringSides, cateringFaq } from '../data/catering';
+import { site } from '../data/site';
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: cateringFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<Base title="Catering" description="Longboards catering trays for groups: small, medium and large wrap trays plus sides. Order online for pickup or delivery." jsonLd={faqLd}>
+  <PageHero title="Catering" eyebrow="Feed the crew" lede={cateringIntro}>
+    <p class="cta"><a class="btn btn--orange" href={site.cateringOrderUrl} target="_blank" rel="noopener">Start your group order</a></p>
+  </PageHero>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="center">How we do catering</h2>
+      <ul class="trays">
+        {
+          trays.map((t) => (
+            <li class="tray">
+              <Image src={t.image} alt={t.alt} width={320} height={314} widths={[320, 640]} sizes="(min-width: 48rem) 320px, 80vw" format="webp" quality={75} loading="lazy" />
+              <h3>{t.name}</h3>
+              <p>{t.description}</p>
+              <p class="price">{t.price}</p>
+            </li>
+          ))
+        }
+        <li class="tray sides">
+          <Image src={cateringSides.image} alt={cateringSides.alt} width={320} height={314} widths={[320, 640]} sizes="(min-width: 48rem) 320px, 80vw" format="webp" quality={75} loading="lazy" />
+          <h3>{cateringSides.title} <span class="per">&ndash; {cateringSides.price}</span></h3>
+          <p>{cateringSides.items.join(', ')}.</p>
+        </li>
+      </ul>
+      <p class="center"><a class="btn btn--primary" href={site.cateringOrderUrl} target="_blank" rel="noopener">Start your group order</a></p>
+      <p class="center plan">
+        If your event requires additional planning or you'd like additional information, you can contact our Catering Manager
+        <a href={site.cateringContactUrl} target="_blank" rel="noopener">here</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--sand2">
+    <div class="wrap faq">
+      <h2>FAQ</h2>
+      {
+        cateringFaq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cta {
+    margin: 1.25rem 0 0;
+  }
+  .trays {
+    list-style: none;
+    margin: 2rem 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 40rem) {
+    .trays {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 64rem) {
+    .trays {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .tray {
+    background: #fff;
+    border-radius: var(--r-lg);
+    padding: 1rem 1.25rem 1.5rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .tray img {
+    width: min(100%, 14rem);
+    height: auto;
+    margin: 0 auto 0.5rem;
+  }
+  .tray h3 {
+    color: var(--navy);
+  }
+  .tray p {
+    margin: 0 0 0.5rem;
+    color: var(--ink-soft);
+  }
+  .price {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    color: var(--pink-700) !important;
+    margin: 0.25rem 0 0 !important;
+  }
+  .per {
+    font-size: 0.8em;
+    color: var(--pink-700);
+  }
+  .plan {
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+  .faq {
+    max-width: 46rem;
+  }
+  h2 {
+    color: var(--navy);
+  }
+  details {
+    background: #fff;
+    border-radius: var(--r-md);
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow);
+  }
+  summary {
+    cursor: pointer;
+    padding: 1rem 1.25rem;
+    font-weight: 800;
+    color: var(--navy);
+    min-height: 3rem;
+  }
+  details p {
+    margin: 0;
+    padding: 0 1.25rem 1.1rem;
+  }
+</style>

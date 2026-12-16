@@ -1,0 +1,376 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Wave from '../components/Wave.astro';
+import MenuCard from '../components/MenuCard.astro';
+import logo from '../assets/brand/logo_lg.png';
+import badge from '../assets/brand/pitch-burst.png';
+import shakaEnergy from '../assets/brand/shaka-energy.jpg';
+import shakaPop from '../assets/brand/screen-shot-2025-07-22-at-123854-pm.png';
+import { categories } from '../data/menu';
+import { locations } from '../data/locations';
+import { trays } from '../data/catering';
+import { site } from '../data/site';
+
+const all = categories.flatMap((c) => c.items);
+const featuredNames = ['Cabo Chicken', 'Thai Chicken', 'Sushi Wrap', 'Pork Luau', 'Hot Thai Noodles', 'Hawaiian Sliders'];
+const featured = featuredNames.map((n) => all.find((i) => i.name === n)!).filter(Boolean);
+
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  url: site.url,
+  logo: new URL('/apple-touch-icon.png', Astro.site).href,
+  slogan: site.tagline,
+  sameAs: Object.values(site.social),
+};
+---
+
+<Base description={site.description} jsonLd={orgLd}>
+  <section class="hero dark">
+    <div class="wrap hero-grid">
+      <div class="copy">
+        <span class="eyebrow">Wrap Shack &middot; Kansas City</span>
+        <h1>Hang Loose,<br /><em>Eat Longboards</em></h1>
+        <p class="lede">
+          Filling, flavorful wraps and bowls with the best flavors of the Pacific coasts of Hawaii, California, Japan, China, Mexico and beyond.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/locations/" data-order-open>Order Now</a>
+          <a class="btn btn--ghost" href="/menu/">See the Menu</a>
+        </div>
+      </div>
+      <div class="art">
+        <Image
+          src={logo}
+          alt="Longboards Wraps &amp; Bowls hibiscus logo"
+          width={420}
+          height={420}
+          widths={[240, 420, 640]}
+          sizes="(min-width: 48rem) 420px, 60vw"
+          format="webp"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+    <Wave fill="var(--sand)" />
+  </section>
+
+  <section class="badge-band">
+    <div class="wrap badge">
+      <Image src={badge} alt="The Pitch Best of KC 2025" width={120} height={120} widths={[120, 240]} sizes="120px" format="webp" loading="lazy" />
+      <div>
+        <p class="kicker">Voted Best Take Out in KC</p>
+        <p class="votes"><strong>{site.votes.count} votes</strong> tallied this year, and you voted us {site.votes.title}. Thank you, KC!</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section featured">
+    <div class="wrap">
+      <div class="head center">
+        <span class="eyebrow">Fan favorites</span>
+        <h2>Pick your wave</h2>
+        <p class="lede">Grilled wraps, noodle bowls, sliders and more, made fresh to order.</p>
+      </div>
+      <ul class="cards">
+        {featured.map((i) => <MenuCard item={i} />)}
+      </ul>
+      <p class="center more"><a class="btn btn--navy" href="/menu/">View the full menu</a></p>
+    </div>
+  </section>
+
+  <section class="section section--sand2 wrapjitsu">
+    <div class="wrap narrow center">
+      <span class="eyebrow">The craft</span>
+      <h2>Wrapjitsu</h2>
+      <p class="noun">Noun (/rap/ /jitso͞o/)</p>
+      <p class="def">
+        An art utilizing technique and skill to construct savory gourmet wraps. The wrap is treated with precision, transforming simple ingredients into a flavorful masterpiece. With skilled hands, and an eye for detail, they select the finest, freshest ingredients to ensure that each wrap's layer complements the others harmoniously.
+      </p>
+    </div>
+  </section>
+
+  <section class="section drinks">
+    <div class="wrap">
+      <div class="head center">
+        <span class="eyebrow">New on the menu</span>
+        <h2>Sip the island</h2>
+      </div>
+      <div class="drink-grid">
+        <article class="drink">
+          <Image src={shakaEnergy} alt="Shaka Energy mango ginger energy drink poster" width={300} height={291} widths={[300, 600]} sizes="(min-width: 40rem) 300px, 60vw" format="webp" quality={72} loading="lazy" />
+          <div>
+            <h3>Introducing Shaka Energy!</h3>
+            <p>Mango ginger energy drink locally crafted by Lucky Elixir in collaboration with Longboards. 120mg of caffeine. Clean label, great ingredients, and energy for a smooth, long ride.</p>
+            <a class="btn btn--orange btn--sm" href="/locations/" data-order-open>Order Now</a>
+          </div>
+        </article>
+        <article class="drink">
+          <Image src={shakaPop} alt="Shaka Pop pomegranate cream hibiscus craft soda poster" width={200} height={308} widths={[200, 400]} sizes="(min-width: 40rem) 200px, 45vw" format="webp" quality={72} loading="lazy" />
+          <div>
+            <h3>Shaka Pop</h3>
+            <p>A Clean Craft Soda made in collaboration with Lucky Elixir in NKC! Low sugar, natural ingredients, prebiotic, and vitamins. Plus the bold flavor of Pomegranate Cream Hibiscus! Try one today!</p>
+            <a class="btn btn--orange btn--sm" href="/locations/" data-order-open>Try Now</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--navy locs dark">
+    <div class="wrap">
+      <div class="head center">
+        <span class="eyebrow">Find a shack</span>
+        <h2>8 locations across KC, Lawrence and St. Joe</h2>
+      </div>
+      <ul class="chips">
+        {locations.map((l) => <li><a href={`/locations/#${l.id}`}>{l.shortName}<span>{l.address.state}</span></a></li>)}
+      </ul>
+      <p class="center more"><a class="btn btn--orange" href="/locations/">Hours &amp; directions</a></p>
+    </div>
+  </section>
+
+  <section class="section cater">
+    <div class="wrap cater-grid">
+      <div>
+        <span class="eyebrow">Catering</span>
+        <h2>Catering made easy</h2>
+        <p class="lede">Easy to order and even easier to serve. Hot, tasty, filling, and very little clean up!</p>
+        <ul class="tray-list">
+          {trays.map((t) => <li><span>{t.name}</span><b>{t.price}</b></li>)}
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={site.cateringOrderUrl} target="_blank" rel="noopener">Start your group order</a>
+          <a class="btn btn--ghost" href="/catering/">Catering details</a>
+        </div>
+      </div>
+      <Image src={trays[2].image} alt="Large catering tray of Longboards wraps" width={460} height={452} widths={[320, 460, 920]} sizes="(min-width: 48rem) 460px, 80vw" format="webp" quality={75} loading="lazy" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    background: var(--navy);
+    color: #fff;
+    padding-top: clamp(1.5rem, 5vw, 3.5rem);
+  }
+  .hero-grid {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+    padding-bottom: 1.5rem;
+  }
+  .art {
+    order: -1;
+    justify-self: center;
+  }
+  .art img {
+    width: min(55vw, 15rem);
+    height: auto;
+    filter: drop-shadow(0 14px 24px rgb(0 0 0 / 0.35));
+  }
+  h1 {
+    font-size: clamp(2.5rem, 9vw, 4.75rem);
+    margin-bottom: 0.4em;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--orange);
+  }
+  .hero .eyebrow {
+    color: var(--orange);
+  }
+  .hero .lede {
+    color: #e3e1fa;
+    margin-bottom: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .hero-grid {
+      grid-template-columns: 1.3fr 1fr;
+      gap: 3rem;
+    }
+    .art {
+      order: 0;
+    }
+    .art img {
+      width: min(100%, 26rem);
+    }
+  }
+  .hero :global(.wave) {
+    display: block;
+  }
+
+  .badge-band {
+    padding-block: 0.5rem 1rem;
+  }
+  .badge {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    background: #fff;
+    border: 3px solid var(--navy);
+    border-radius: var(--r-lg);
+    padding: 1rem 1.25rem;
+    box-shadow: 6px 6px 0 var(--pink-600);
+    max-width: 46rem;
+  }
+  .badge img {
+    width: 5.5rem;
+    height: 5.5rem;
+    flex: none;
+  }
+  .kicker {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 4vw, 1.7rem);
+    color: var(--navy);
+    margin: 0;
+    line-height: 1.15;
+  }
+  .votes {
+    margin: 0.3rem 0 0;
+    color: var(--ink-soft);
+  }
+
+  .head {
+    margin-bottom: 2rem;
+  }
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 48rem) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+  .more {
+    margin: 2rem 0 0;
+  }
+  .narrow {
+    max-width: 46rem;
+  }
+  .noun {
+    font-style: italic;
+    color: var(--ink-soft);
+    margin-bottom: 0.75rem;
+  }
+  .def {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+
+  .drink-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 52rem) {
+    .drink-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .drink {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    background: #fff;
+    border-radius: var(--r-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .drink img {
+    width: min(38%, 11rem);
+    height: auto;
+    border-radius: var(--r-md);
+    flex: none;
+  }
+  .drink h3 {
+    color: var(--navy);
+  }
+  .drink p {
+    font-size: 0.97rem;
+    color: var(--ink-soft);
+  }
+  @media (max-width: 30rem) {
+    .drink {
+      flex-direction: column;
+      text-align: center;
+    }
+    .drink img {
+      width: 55%;
+    }
+  }
+
+  .chips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .chips a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.2rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.1);
+    border: 2px solid rgb(255 255 255 / 0.5);
+    color: #fff !important;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .chips a:hover {
+    background: #fff;
+    color: var(--navy) !important;
+  }
+  .chips span {
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+
+  .cater-grid {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+  .cater-grid img {
+    width: min(100%, 28rem);
+    height: auto;
+    justify-self: center;
+  }
+  @media (min-width: 48rem) {
+    .cater-grid {
+      grid-template-columns: 1.2fr 1fr;
+    }
+  }
+  .tray-list {
+    list-style: none;
+    margin: 1.25rem 0 1.5rem;
+    padding: 0;
+    max-width: 24rem;
+  }
+  .tray-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.6rem 0;
+    border-bottom: 2px dashed var(--sand-3);
+    font-weight: 700;
+  }
+  .tray-list b {
+    color: var(--pink-700);
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+</style>

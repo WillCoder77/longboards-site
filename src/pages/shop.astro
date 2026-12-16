@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import giftCard from '../assets/brand/gift-card.png';
+import bottles from '../assets/brand/sauce-bottles.png';
+import { extras } from '../data/menu';
+import { site } from '../data/site';
+---
+
+<Base title="Shop" description="Longboards gift cards and sauce bottles to take home.">
+  <PageHero title="Shop" eyebrow="Take the island home" />
+  <section class="section">
+    <div class="wrap grid">
+      <article class="item">
+        <Image src={giftCard} alt="Longboards gift card" width={560} height={375} widths={[360, 560, 1120]} sizes="(min-width: 48rem) 560px, 100vw" format="webp" quality={75} loading="lazy" />
+        <div class="body">
+          <h2>Gift Cards</h2>
+          <p>Give the gift of wraps and bowls.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href={site.giftCardsUrl} target="_blank" rel="noopener">Buy a gift card</a>
+            <a class="btn btn--ghost" href={site.checkBalanceUrl} target="_blank" rel="noopener">Check balance</a>
+          </div>
+        </div>
+      </article>
+      <article class="item">
+        <Image src={bottles} alt="Four Longboards sauce bottles" width={560} height={375} widths={[360, 560, 1120]} sizes="(min-width: 48rem) 560px, 100vw" format="webp" quality={75} loading="lazy" />
+        <div class="body">
+          <h2>Sauce Bottles</h2>
+          <ul>{extras.sauceBottles.map((s) => <li>{s}</li>)}</ul>
+          <a class="btn btn--primary" href={site.retailOrderUrl} target="_blank" rel="noopener">Buy Now</a>
+        </div>
+      </article>
+    </div>
+    <p class="wrap soon">More Longboards goodies are on the way. Stay tuned.</p>
+  </section>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 52rem) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .item {
+    background: #fff;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+  .item img {
+    width: 100%;
+    aspect-ratio: 560 / 375;
+    object-fit: cover;
+  }
+  .body {
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+  h2 {
+    color: var(--navy);
+    font-size: 1.6rem;
+  }
+  ul {
+    margin: 0 0 1.25rem;
+    padding-left: 1.2rem;
+  }
+  .soon {
+    margin-top: 2rem;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+</style>
